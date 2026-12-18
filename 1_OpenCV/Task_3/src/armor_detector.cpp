@@ -1,3 +1,4 @@
+#include <opencv2/core/types.hpp>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/videoio.hpp>
@@ -49,12 +50,11 @@ bool Draw(const cv::Mat& bgr, const std::string& base, cv::Mat& marked) {
         for (int i = 0; i < 4; ++i) {
             cv::line(marked, points[i], points[(i + 1) % 4],
                      cv::Scalar(0, 255, 0), 2);
-            cv::circle(marked, points[i], 4, cv::Scalar(0, 255, 255), cv::FILLED);
+            cv::circle(marked, points[i], 5, cv::Scalar(0, 255, 255), cv::FILLED);
         }
 
         cv::Point2f center = Center(points);
-        cv::drawMarker(marked, center, cv::Scalar(255, 255, 0),
-                       cv::MARKER_CROSS, 15, 2);
+        cv::circle(marked, center,6,cv::Scalar(0,0,255),cv::FILLED);
         std::string colorName = "BLUE";
         if (board.red) {
             colorName = "RED";
@@ -79,6 +79,7 @@ bool Image(const std::filesystem::path& file) {
     if (!Draw(image, base, marked)) {
         return false;
     }
+    /*
     cv::imshow("win", marked);
     while(true){
         int key = cv::waitKey(30);
@@ -87,7 +88,7 @@ bool Image(const std::filesystem::path& file) {
         }
     }
     cv::destroyAllWindows();
-
+    */
     return Save(base + "_marked.png", marked);
 }
 
@@ -111,28 +112,28 @@ bool Video(const std::filesystem::path& file) {
         std::cerr << "Cannot write " << path << '\n';
         return false;
     }
-
+/*
     int delay = cvRound(1000.0 / fps);
 
     if (delay < 1) {
         delay = 1;
     }
-
+*/
     cv::Mat marked;
     do {
         if (!Draw(frame, "", marked)) {
             return false;
         }
         writer.write(marked);
-
+/*
         cv::imshow("radio", marked);
         int key = cv::waitKey(delay);
         if(key == 'q'){
             break;
         }
-
+*/
     } while (capture.read(frame));
-    cv::destroyAllWindows();
+    /*cv::destroyAllWindows();*/
     std::cout << path << '\n';
     return true;
 }
