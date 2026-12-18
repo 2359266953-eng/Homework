@@ -1,6 +1,7 @@
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/videoio.hpp>
+#include <opencv2/highgui.hpp>
 #include <iostream>
 #include <vector>
 #include <cmath>
@@ -32,7 +33,7 @@ bool Save(const std::string& path, const cv::Mat& image) {
 
 bool Draw(const cv::Mat& bgr, const std::string& base, cv::Mat& marked) {
     cv::Mat mask;
-    marked = bgr.clone();  // 通过引用把画好的图片交给调用者
+    marked = bgr.clone(); 
     std::vector<Armor> boards = Binary(bgr, mask);
 
     if (!base.empty()) {
@@ -78,6 +79,15 @@ bool Image(const std::filesystem::path& file) {
     if (!Draw(image, base, marked)) {
         return false;
     }
+    cv::imshow("win", marked);
+    while(true){
+        int key = cv::waitKey(30);
+        if(key == 'q'){
+            break;
+        }
+    }
+    cv::destroyAllWindows();
+
     return Save(base + "_marked.png", marked);
 }
 
@@ -102,14 +112,27 @@ bool Video(const std::filesystem::path& file) {
         return false;
     }
 
+    int delay = cvRound(1000.0 / fps);
+
+    if (delay < 1) {
+        delay = 1;
+    }
+
     cv::Mat marked;
     do {
         if (!Draw(frame, "", marked)) {
             return false;
         }
         writer.write(marked);
-    } while (capture.read(frame));
 
+        cv::imshow("radio", marked);
+        int key = cv::waitKey(delay);
+        if(key == 'q'){
+            break;
+        }
+
+    } while (capture.read(frame));
+    cv::destroyAllWindows();
     std::cout << path << '\n';
     return true;
 }

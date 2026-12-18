@@ -19,6 +19,7 @@ target_include_directories(armor_detector_impl PUBLIC
 target_link_libraries(armor_detector_impl PUBLIC
     opencv_core
     opencv_imgproc
+    opencv_highgui
 )
 
 add_executable(armor_detector
@@ -29,4 +30,5 @@ target_link_libraries(armor_detector PRIVATE
     armor_detector_impl
     opencv_imgcodecs
     opencv_videoio
+    opencv_highgui
 )
